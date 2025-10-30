@@ -3,8 +3,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.model_selection import train_test_split
-from tensorflow.keras.models import Sequential
+from tensorflow.keras.models import Sequential, save_model
 from tensorflow.keras.layers import Dense, LSTM, Dropout
+import os
 
 # Load the dataset
 def load_data(filepath):
@@ -213,8 +214,23 @@ def run_pipeline(filepath, look_back=60, epochs=100, batch_size=32):
 
     # Train the model
     print("\nTraining the LSTM model...")
-    model.fit(X_train, y_train, epochs=epochs, batch_size=batch_size, verbose=1)
+    history = model.fit(X_train, y_train, epochs=epochs, batch_size=batch_size, verbose=1)
     print("Model training complete.")
+
+    # Create results directory if it doesn't exist
+    results_dir = 'results'
+    os.makedirs(results_dir, exist_ok=True)
+
+    # Plot training loss
+    plt.figure(figsize=(12, 6))
+    plt.plot(history.history['loss'], label='Training Loss')
+    plt.title('Model Training Loss')
+    plt.xlabel('Epoch')
+    plt.ylabel('Loss')
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(os.path.join(results_dir, 'training_loss.png'))
+    plt.show()
 
     # Make predictions
     train_predict = model.predict(X_train)
@@ -247,11 +263,17 @@ def run_pipeline(filepath, look_back=60, epochs=100, batch_size=32):
     plt.ylabel('Stock Price')
     plt.grid(True)
     plt.legend()
+    plt.savefig(os.path.join(results_dir, 'stock_price_prediction.png'))
     plt.show()
 
     # Evaluate the model
     rmse = np.sqrt(mean_squared_error(y_test_actual[0], test_predict_actual[:,0]))
     print(f"\nTest RMSE: {rmse}")
+
+    # Save the trained model
+    model_path = os.path.join(results_dir, 'lstm_stock_predictor.keras')
+    save_model(model, model_path)
+    print(f"Model saved to {model_path}")
 
 if __name__ == "__main__":
     # Example usage:
