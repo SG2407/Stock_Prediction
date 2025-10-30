@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.env
+
+# IDEs and editors
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Generated plots (if any are saved)
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# Jupyter Notebook / IPython
+.ipynb_checkpoints/
+
+# Data
+Data/
